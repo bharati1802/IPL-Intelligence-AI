@@ -145,11 +145,12 @@ def get_team_stats(team_name):
         }
 
 
+
 # 4. Get Top Wicket Takers
 def get_top_wicket_takers(limit=10):
 
- if not 1 <= limit <= 100:
-    raise ValueError("Limit must be between 1 and 100")
+    if not 1 <= limit <= 100:
+        raise ValueError("Limit must be between 1 and 100")
 
     query = text("""
         SELECT player, wickets, matches,
@@ -164,6 +165,7 @@ def get_top_wicket_takers(limit=10):
     with engine.connect() as connection:
         result = connection.execute(query, {"limit": limit})
         return [dict(row._mapping) for row in result]
+
 
 
 # 5. Get Season-wise Match Summary

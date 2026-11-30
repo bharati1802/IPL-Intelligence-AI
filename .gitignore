@@ -21,3 +21,6 @@ node_modules/
 Thumbs.db
 # Dataset files
 data/*.csv
+# Database backups
+backups/
+*.dump

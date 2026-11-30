@@ -2,6 +2,9 @@
 
 An AI-powered IPL analytics assistant built using **Agentic AI, MCP, LangGraph, FastAPI, PostgreSQL, and Streamlit**.
 
+> **Deployment status:** This project is being prepared for deployment; it has
+> not been deployed.
+
 ## 📌 Project Overview
 
 IPL Intelligence AI is an interactive analytics platform that allows users to explore IPL statistics through a conversational AI assistant and an interactive dashboard.
@@ -47,60 +50,88 @@ The retrieved database results are passed back to the AI agent to generate the f
 
 
 IPL_Intelligence_AI/
-│
 ├── agent/
 │   ├── agent.js
 │   └── server.js
-│
 ├── backend/
 │   └── main.py
-│
 ├── data/
 │   ├── class_ipl_22-26_datasett.csv
 │   ├── cleaned_ipl_matches.csv
 │   ├── cleaned_ipl_players.csv
-│   └── IPLPlayerStat.csv
-│
+│   └── IPLPlayerStatt.csv
 ├── database/
 │   ├── db_connection.py
 │   ├── import_data.py
 │   ├── ipl_queries.py
 │   ├── test_ipl_queries.py
 │   └── test_query.py
-│
 ├── frontend/
 │   └── app.py
-│
 ├── mcp_server/
 │   ├── server.js
 │   └── server.py
-│
-├── notebooks/
 ├── tests/
+│   └── test_db_connection.py
+├── notebooks/              # Currently empty
+├── data_processing.py
+├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
-└── README.md
+├── README.md
+└── requirements.txt
+
+The local `.env` file is ignored by Git. `.env.local` is optional and may be
+created for local configuration.
 
 ## 🔧 Setup and Installation
 
 1. Clone the repository.
 2. Create and activate a Python virtual environment.
-3. Install the required Python and Node.js dependencies.
-4. Configure PostgreSQL and create the `ipl_intelligence` database.
-5. Import the IPL dataset into the database.
-6. Configure environment variables in `.env`.
+3. Install Python and Node.js dependencies using the existing manifests:
 
-Required environment variables:
+   ```bash
+   python -m pip install -r requirements.txt
+   npm ci
+   ```
 
-```env
-DB_HOST=
-DB_PORT=
-DB_NAME=
-DB_USER=
-DB_PASSWORD=
-GOOGLE_API_KEY=
-```
+4. Configure environment variables in the project-root `.env.local` and/or
+   `.env` files, using `.env.example` for the supported variable names.
+
+   The Python database layer loads `.env.local` first, then `.env`. For
+   variables defined in both files, `.env.local` takes precedence. Environment
+   variables already provided by the hosting platform take precedence over
+   both files. The Node.js Agent loads `.env` through `dotenv/config` (not
+   `.env.local`), so provide `GOOGLE_API_KEY` in `.env` or as a hosting
+   environment variable. Keep credentials out of Git.
+
+   For Neon, set `DATABASE_URL` to the connection string for the intended
+   project and branch. The database layer uses the `psycopg` driver and
+   requires TLS (`sslmode=require` is added if omitted; SSL modes that permit
+   plaintext are rejected).
+
+   For local PostgreSQL, the existing component-based settings remain
+   supported when `DATABASE_URL` is not set:
+
+   ```env
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=ipl_intelligence
+   DB_USER=your_user
+   DB_PASSWORD=your_password
+   GOOGLE_API_KEY=your_google_api_key
+   ```
+
+5. Before starting the application, ensure the configured database—including
+   Neon—already contains the required `public.matches` and `public.players`
+   schema and data. The application does not run schema migrations.
+
+   `database/import_data.py` appends rows and is not idempotent. Do not use it
+   to migrate existing data or rerun it against populated tables without
+   checking for duplicates.
+
+`.env.example` contains placeholders only; do not put real credentials in it.
 
 ## ▶️ Running the Project
 
@@ -126,16 +157,26 @@ The Agent API initializes the MCP server through its MCP adapter.
 
 ## 🔗 API Endpoints
 
-| Endpoint | Description |
-|---|---|
-| `/` | Backend health check |
-| `/top-scorers` | Top run scorers |
-| `/compare-players` | Compare players |
-| `/teams` | List IPL teams |
-| `/team-stats` | Team statistics |
-| `/top-wicket-takers` | Top wicket takers |
-| `/season-summary` | Season-wise summary |
-| `/ask` | AI assistant endpoint |
+### FastAPI backend
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | Backend health check |
+| GET | `/top-scorers` | Top run scorers |
+| GET | `/compare-players` | Compare two players |
+| GET | `/teams` | List IPL teams |
+| GET | `/team-stats` | Team statistics |
+| GET | `/top-wicket-takers` | Top wicket takers |
+| GET | `/season-summary` | Season-wise summary |
+
+### Agent API
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | Agent API health check |
+| POST | `/ask` | Ask the AI assistant |
+
+The MCP server uses stdio transport; it does not expose HTTP endpoints.
 
 FastAPI documentation: `http://127.0.0.1:8000/docs`
 
