@@ -127,13 +127,17 @@ let adapter;
 
 async function initializeAgent() {
   adapter = new MCPAdapter({
-    servers: {
-      ipl: {
-        command: process.execPath,
-        args: [mcpServerPath],
+  servers: {
+    ipl: {
+      command: process.execPath,
+      args: [mcpServerPath],
+      env: {
+        ...process.env,
+        API_BASE_URL: process.env.API_BASE_URL,
       },
     },
-  });
+  },
+});
 
   const tools = await adapter.listTools();
 
