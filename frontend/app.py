@@ -1,8 +1,13 @@
 
+import os
+
 import streamlit as st
 import requests
 import plotly.express as px
 import pandas as pd
+
+
+# ---------------- PAGE CONFIGURATION ----------------
 
 st.set_page_config(
     page_title="IPL Intelligence AI",
@@ -10,18 +15,35 @@ st.set_page_config(
     layout="wide"
 )
 
-AGENT_API_URL = "http://127.0.0.1:3000/ask"
-BACKEND_URL = "http://127.0.0.1:8000"
+
+# ---------------- API CONFIGURATION ----------------
+
+AGENT_API_URL = os.getenv(
+    "AGENT_API_URL",
+    "http://127.0.0.1:3000"
+).rstrip("/") + "/ask"
+
+BACKEND_URL = os.getenv(
+    "BACKEND_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
+
+
+# ---------------- APPLICATION HEADER ----------------
 
 st.title("🏏 IPL Intelligence AI")
 st.caption("Your AI-powered IPL Analytics Assistant")
+
 
 page = st.sidebar.radio(
     "Navigation",
     ["AI Assistant", "Dashboard"]
 )
 
-# ---------------- AI ASSISTANT ----------------
+
+# =====================================================
+#                    AI ASSISTANT
+# =====================================================
 
 if page == "AI Assistant":
 
@@ -30,6 +52,7 @@ if page == "AI Assistant":
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
+    # Display previous messages
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -75,13 +98,17 @@ if page == "AI Assistant":
                     st.error("Invalid response from Agent API.")
 
 
-# ---------------- DASHBOARD ----------------
+# =====================================================
+#                      DASHBOARD
+# =====================================================
 
 elif page == "Dashboard":
 
     st.header("📊 IPL Analytics Dashboard")
 
-    # ---------------- TOP RUN SCORERS ----------------
+    # -------------------------------------------------
+    # TOP RUN SCORERS
+    # -------------------------------------------------
 
     st.subheader("🏏 Top 5 Run Scorers")
 
@@ -116,7 +143,10 @@ elif page == "Dashboard":
                 yaxis={"categoryorder": "total ascending"}
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
             st.subheader("📋 Player Statistics")
 
@@ -132,7 +162,9 @@ elif page == "Dashboard":
     except requests.exceptions.RequestException as error:
         st.error(f"Backend API Error: {error}")
 
-    # ---------------- TOP WICKET TAKERS ----------------
+    # -------------------------------------------------
+    # TOP WICKET TAKERS
+    # -------------------------------------------------
 
     st.divider()
 
@@ -188,7 +220,9 @@ elif page == "Dashboard":
     except requests.exceptions.RequestException as error:
         st.error(f"Bowling API Error: {error}")
 
-    # ---------------- SEASON-WISE ANALYSIS ----------------
+    # -------------------------------------------------
+    # SEASON-WISE ANALYSIS
+    # -------------------------------------------------
 
     st.divider()
 
@@ -203,7 +237,6 @@ elif page == "Dashboard":
         response.raise_for_status()
 
         season_data = response.json()
-
         season_df = pd.DataFrame(season_data)
 
         if not season_df.empty:
@@ -225,10 +258,12 @@ elif page == "Dashboard":
                 }
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
-            # -------- SEASON FILTER --------
-
+            # Season filter
             st.subheader("🔎 Explore Individual Season")
 
             selected_season = st.selectbox(
@@ -243,8 +278,7 @@ elif page == "Dashboard":
                 season_df["season"] == selected_season
             ].iloc[0]
 
-            # -------- KPI METRICS --------
-
+            # KPI metrics
             col1, col2, col3, col4 = st.columns(4)
 
             col1.metric(
@@ -267,8 +301,7 @@ elif page == "Dashboard":
                 int(selected_data["ties"])
             )
 
-            # -------- SELECTED SEASON CHART --------
-
+            # Selected season outcome chart
             outcome_df = pd.DataFrame({
                 "Match Result": [
                     "Decided",
@@ -301,14 +334,9 @@ elif page == "Dashboard":
     except requests.exceptions.RequestException as error:
         st.error(f"Season API Error: {error}")
 
-    # ---------------- TEAM COMPARISON ----------------
-
-    st.divider()
-
-    st.subheader("⚔️ IPL Team Comparison")
-
-    
-    # ---------------- TEAM COMPARISON ----------------
+    # -------------------------------------------------
+    # TEAM COMPARISON
+    # -------------------------------------------------
 
     st.divider()
 
@@ -324,18 +352,25 @@ elif page == "Dashboard":
 
         teams = teams_response.json()
 
-        if len(teams) < 2:
-            st.warning("At least two teams are required for comparison.")
+        if not isinstance(teams, list) or len(teams) < 2:
+
+            st.warning(
+                "At least two teams are required for comparison."
+            )
 
         else:
+
             col1, col2 = st.columns(2)
 
             with col1:
                 team1 = st.selectbox(
                     "Select First Team",
                     teams,
-                    index=teams.index("Mumbai Indians")
-                    if "Mumbai Indians" in teams else 0,
+                    index=(
+                        teams.index("Mumbai Indians")
+                        if "Mumbai Indians" in teams
+                        else 0
+                    ),
                     key="team1_dynamic"
                 )
 
@@ -343,14 +378,19 @@ elif page == "Dashboard":
                 team2 = st.selectbox(
                     "Select Second Team",
                     teams,
-                    index=teams.index("Chennai Super Kings")
-                    if "Chennai Super Kings" in teams else 1,
+                    index=(
+                        teams.index("Chennai Super Kings")
+                        if "Chennai Super Kings" in teams
+                        else 1
+                    ),
                     key="team2_dynamic"
                 )
 
             if team1 == team2:
 
-                st.warning("Please select two different teams.")
+                st.warning(
+                    "Please select two different teams."
+                )
 
             else:
 
@@ -377,9 +417,11 @@ elif page == "Dashboard":
                     team2_data
                 ])
 
+                # Win percentage
                 comparison_df["win_percentage"] = (
-                    comparison_df["wins"] /
-                    comparison_df["total_matches"].replace(0, pd.NA) * 100
+                    comparison_df["wins"]
+                    / comparison_df["total_matches"].replace(0, pd.NA)
+                    * 100
                 ).round(2)
 
                 st.subheader("📊 Team Statistics")
@@ -390,6 +432,7 @@ elif page == "Dashboard":
                     hide_index=True
                 )
 
+                # Team performance chart
                 chart_df = comparison_df.melt(
                     id_vars=["team"],
                     value_vars=["wins", "losses"],
@@ -419,99 +462,3 @@ elif page == "Dashboard":
 
     except requests.exceptions.RequestException as error:
         st.error(f"Team Comparison API Error: {error}")
-
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        team1 = st.selectbox(
-            "Select First Team",
-            teams,
-            index=0,
-            key="team1"
-        )
-
-    with col2:
-        team2 = st.selectbox(
-            "Select Second Team",
-            teams,
-            index=1,
-            key="team2"
-        )
-
-    if team1 == team2:
-
-        st.warning("Please select two different teams.")
-
-    else:
-
-        try:
-            response1 = requests.get(
-                f"{BACKEND_URL}/team-stats",
-                params={"team_name": team1},
-                timeout=15
-            )
-
-            response2 = requests.get(
-                f"{BACKEND_URL}/team-stats",
-                params={"team_name": team2},
-                timeout=15
-            )
-
-            response1.raise_for_status()
-            response2.raise_for_status()
-
-            team1_data = response1.json()
-            team2_data = response2.json()
-
-            comparison_df = pd.DataFrame([
-                team1_data,
-                team2_data
-            ])
-
-            # -------- WIN PERCENTAGE --------
-
-            comparison_df["win_percentage"] = (
-                comparison_df["wins"] /
-                comparison_df["total_matches"].replace(0, pd.NA) * 100
-            ).round(2)
-
-            st.subheader("📊 Team Statistics")
-
-            st.dataframe(
-                comparison_df,
-                use_container_width=True,
-                hide_index=True
-            )
-
-            # -------- TEAM PERFORMANCE CHART --------
-
-            chart_df = comparison_df.melt(
-                id_vars=["team"],
-                value_vars=["wins", "losses"],
-                var_name="Result",
-                value_name="Matches"
-            )
-
-            fig = px.bar(
-                chart_df,
-                x="team",
-                y="Matches",
-                color="Result",
-                barmode="group",
-                text="Matches",
-                title="Team Performance Comparison",
-                labels={
-                    "team": "IPL Team",
-                    "Matches": "Number of Matches",
-                    "Result": "Match Result"
-                }
-            )
-
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
-
-        except requests.exceptions.RequestException as error:
-            st.error(f"Team Comparison API Error: {error}")

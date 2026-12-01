@@ -1,9 +1,11 @@
+
 {
   "name": "ipl-intelligence-ai",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start:mcp": "node mcp_server/server.js"
+    "start:mcp": "node mcp_server/server.js",
+    "start:agent": "node agent/server.js"
   },
   "dependencies": {
     "@langchain/core": "^1.5.1",

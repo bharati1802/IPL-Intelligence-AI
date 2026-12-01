@@ -24,3 +24,5 @@ data/*.csv
 # Database backups
 backups/
 *.dump
+# Local backup files
+*.backup

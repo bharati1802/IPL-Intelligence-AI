@@ -3,6 +3,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import path from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { ChatGoogle } from "@langchain/google";
@@ -26,10 +27,14 @@ import {
 } from "@langchain/core/messages";
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
+
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error("Invalid PORT environment variable.");
+}
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // ------------------------------------
 // PROJECT PATHS
@@ -49,7 +54,7 @@ const mcpServerPath = path.join(
 // ------------------------------------
 
 const model = new ChatGoogle({
-  model:  "gemini-3.5-flash-lite",
+  model: "gemini-3.5-flash-lite",
 });
 
 // ------------------------------------
@@ -65,6 +70,10 @@ GENERAL RULES:
 - Always use tool results for factual IPL answers.
 - Explain results clearly.
 - If data is unavailable, explain the limitation.
+- Format every response using clean Markdown.
+- Use meaningful headings, bold text, numbered lists and bullet points where appropriate.
+- Keep responses readable and well structured.
+- Never output JSON wrappers, thought signatures, or internal metadata.
 
 PLAYER NAME MAPPING:
 
@@ -117,11 +126,10 @@ let graph;
 let adapter;
 
 async function initializeAgent() {
-
   adapter = new MCPAdapter({
     servers: {
       ipl: {
-        command: "C:\\Program Files\\nodejs\\node.exe",
+        command: process.execPath,
         args: [mcpServerPath],
       },
     },
@@ -141,25 +149,22 @@ async function initializeAgent() {
     throw new Error("No MCP tools found.");
   }
 
-  // Bind MCP tools to Gemini
   const llm = model.bindTools(tools);
 
-  // Agent node
   async function callModel(state) {
-
     const response = await llm.invoke([
       new SystemMessage(systemPrompt),
       ...state.messages,
     ]);
 
     console.log("\n========== AGENT RESPONSE ==========");
-    console.log("Tool calls:", response.tool_calls?.map(
-      (tool) => ({
+    console.log(
+      "Tool calls:",
+      response.tool_calls?.map((tool) => ({
         name: tool.name,
         args: tool.args,
-      })
-    ) || "No tool calls");
-
+      })) || "No tool calls"
+    );
     console.log("====================================\n");
 
     return {
@@ -167,7 +172,6 @@ async function initializeAgent() {
     };
   }
 
-  // Build LangGraph
   graph = new StateGraph(MessagesAnnotation)
     .addNode("agent", callModel)
     .addNode("tools", new ToolNode(tools))
@@ -188,12 +192,10 @@ async function initializeAgent() {
 // ------------------------------------
 
 app.get("/", (req, res) => {
-
   res.json({
     message: "IPL Intelligence AI Agent API",
     status: "Running",
   });
-
 });
 
 // ------------------------------------
@@ -201,9 +203,7 @@ app.get("/", (req, res) => {
 // ------------------------------------
 
 app.post("/ask", async (req, res) => {
-
   try {
-
     const { question } = req.body;
 
     if (
@@ -233,34 +233,45 @@ app.post("/ask", async (req, res) => {
     });
 
     const finalMessage = result.messages.at(-1);
+    const content = finalMessage?.content;
 
+    // Extract readable text and preserve Markdown.
     const answer =
-      typeof finalMessage.content === "string"
-        ? finalMessage.content
-        : JSON.stringify(finalMessage.content);
+      typeof content === "string"
+        ? content.trim()
+        : Array.isArray(content)
+          ? content
+              .filter(
+                (block) =>
+                  block &&
+                  block.type === "text" &&
+                  typeof block.text === "string"
+              )
+              .map((block) => block.text)
+              .join("\n\n")
+              .trim()
+          : "";
+
+    if (!answer) {
+      throw new Error("Agent returned no readable text.");
+    }
 
     console.log("\n========== FINAL ANSWER ==========");
     console.log(answer);
     console.log("==================================\n");
 
-    res.json({
+    return res.json({
       question,
       answer,
     });
 
   } catch (error) {
+    console.error("Agent processing failed:", error);
 
-    console.error("\n========== AGENT ERROR ==========");
-    console.error(error);
-    console.error("=================================\n");
-
-    res.status(500).json({
+    return res.status(500).json({
       error: "Agent failed to process the question.",
-      details: error.message,
     });
-
   }
-
 });
 
 // ------------------------------------
@@ -268,21 +279,14 @@ app.post("/ask", async (req, res) => {
 // ------------------------------------
 
 async function startServer() {
-
   try {
-
     await initializeAgent();
 
-    app.listen(PORT, () => {
-
-      console.log(
-        `IPL Agent API running at http://localhost:${PORT}`
-      );
-
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`IPL Agent API running on port ${PORT}`);
     });
 
   } catch (error) {
-
     console.error("Failed to start Agent API:", error);
 
     if (adapter) {
@@ -290,9 +294,7 @@ async function startServer() {
     }
 
     process.exit(1);
-
   }
-
 }
 
 startServer();

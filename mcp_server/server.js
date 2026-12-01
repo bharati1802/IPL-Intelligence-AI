@@ -3,7 +3,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (
+    process.env.API_BASE_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 const server = new McpServer({
     name: "IPL Intelligence AI",
