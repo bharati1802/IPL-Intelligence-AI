@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 const API_BASE_URL = (
+    console.error("MCP API_BASE_URL:", API_BASE_URL);
     process.env.API_BASE_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
@@ -21,8 +22,8 @@ async function callAPI(endpoint, params = {}) {
         }
     }
 
-    const response = await fetch(url);
-
+    console.error("MCP calling API:", url.toString());
+    console.error("MCP API status:", response.status);
     if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`API Error ${response.status}: ${errorText}`);
@@ -70,11 +71,13 @@ server.registerTool(
             const data = await callAPI("/top-scorers", { limit });
             return toolResult(data);
         } catch (error) {
-            return {
-                content: [{ type: "text", text: error.message }],
-                isError: true
-            };
-        }
+    console.error("TOP RUN SCORERS TOOL ERROR:", error);
+
+    return {
+        content: [{ type: "text", text: error.message }],
+        isError: true
+    };
+}
     }
 );
 
