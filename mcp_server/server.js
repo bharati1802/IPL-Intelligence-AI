@@ -4,9 +4,10 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 const API_BASE_URL = (
-    console.error("MCP API_BASE_URL:", API_BASE_URL);
     process.env.API_BASE_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
+
+console.error("MCP API_BASE_URL:", API_BASE_URL);
 
 const server = new McpServer({
     name: "IPL Intelligence AI",
@@ -23,6 +24,7 @@ async function callAPI(endpoint, params = {}) {
     }
 
     console.error("MCP calling API:", url.toString());
+    const response = await fetch(url);
     console.error("MCP API status:", response.status);
     if (!response.ok) {
         const errorText = await response.text();
