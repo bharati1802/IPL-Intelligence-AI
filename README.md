@@ -1,15 +1,29 @@
 # 🏏 IPL Intelligence AI
 
-An AI-powered IPL analytics assistant built using **Agentic AI, MCP, LangGraph, FastAPI, PostgreSQL, and Streamlit**.
+An AI-powered IPL analytics platform built using **Agentic AI, Model Context Protocol (MCP), LangGraph, FastAPI, PostgreSQL, Google Gemini, and Streamlit.**
 
-> **Deployment status:** This project is being prepared for deployment; it has
-> not been deployed.
+<kbd> </kbd>
+
+## 🚀 Live Deployment
+
+**Deployment Status: Successfully Deployed**
+
+| Component | Live URL |
+|---|---|
+| Streamlit Frontend | https://ipl-intelligence-frontend.onrender.com |
+| FastAPI Backend | https://ipl-intelligence-ai.onrender.com |
+| AI Agent API | https://ipl-intelligence-ai-1.onrender.com |
+| Backend API Documentation | https://ipl-intelligence-ai.onrender.com/docs |
+
+The application is deployed using Render, with Neon PostgreSQL as the hosted database.
 
 ## 📌 Project Overview
 
-IPL Intelligence AI is an interactive analytics platform that allows users to explore IPL statistics through a conversational AI assistant and an interactive dashboard.
+IPL Intelligence AI is an interactive IPL analytics platform that allows users to explore cricket statistics through a conversational AI assistant and an interactive dashboard.
 
-The AI agent understands user questions, selects appropriate MCP tools, retrieves statistics from a PostgreSQL database through FastAPI, and generates responses using Google Gemini.
+The AI agent understands user questions, selects appropriate MCP tools, retrieves statistics from a PostgreSQL database through FastAPI, and generates contextual responses using Google Gemini.
+
+The platform combines database-driven analytics with an AI-powered conversational interface.
 
 ## 🚀 Key Features
 
@@ -20,7 +34,8 @@ The AI agent understands user questions, selects appropriate MCP tools, retrieve
 - Season-wise Match Summary
 - AI-powered conversational interface
 - Interactive IPL Analytics Dashboard
-- Dynamic database queries
+- MCP-based tool integration
+- Database-driven statistical retrieval
 
 ## 🛠️ Technologies Used
 
@@ -28,52 +43,90 @@ The AI agent understands user questions, selects appropriate MCP tools, retrieve
 |---|---|
 | Python | Backend and data processing |
 | PostgreSQL | Database |
+| Neon PostgreSQL | Hosted database |
 | FastAPI | REST API |
 | Node.js | MCP server and AI agent |
 | Model Context Protocol (MCP) | Tool integration |
 | LangGraph | Agent workflow |
-| Google Gemini | LLM |
+| Google Gemini | Large Language Model |
 | Streamlit | Frontend |
 | Pandas | Data processing |
 | Plotly | Data visualization |
 | SQLAlchemy | Database connectivity |
+| Render | Application deployment |
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
-User → Streamlit Frontend → LangGraph Agent → Gemini
+```text
+                USER
+                  |
+                  v
+          STREAMLIT FRONTEND
+                  |
+                  v
+           LANGGRAPH AGENT
+                  |
+             GOOGLE GEMINI
+                  |
+                  v
+              MCP ADAPTER
+                  |
+                  v
+               MCP SERVER
+                  |
+                  v
+             FASTAPI BACKEND
+                  |
+                  v
+           NEON POSTGRESQL
+```
 
-LangGraph Agent → MCP Adapter → MCP Server → FastAPI → PostgreSQL
+### Workflow
 
-The retrieved database results are passed back to the AI agent to generate the final response.
+1. User submits a natural-language question through Streamlit.
+2. LangGraph Agent processes the question.
+3. Gemini determines the appropriate action.
+4. MCP tools retrieve the required statistics through FastAPI.
+5. FastAPI queries the PostgreSQL database.
+6. Retrieved results are passed back to the AI agent.
+7. Gemini generates a contextual response for the user.
 
 ## 📂 Project Structure
 
-
+```text
 IPL_Intelligence_AI/
+│
 ├── agent/
 │   ├── agent.js
 │   └── server.js
+│
 ├── backend/
 │   └── main.py
+│
 ├── data/
 │   ├── class_ipl_22-26_datasett.csv
 │   ├── cleaned_ipl_matches.csv
 │   ├── cleaned_ipl_players.csv
 │   └── IPLPlayerStatt.csv
+│
 ├── database/
 │   ├── db_connection.py
 │   ├── import_data.py
 │   ├── ipl_queries.py
 │   ├── test_ipl_queries.py
 │   └── test_query.py
+│
 ├── frontend/
 │   └── app.py
+│
 ├── mcp_server/
 │   ├── server.js
 │   └── server.py
+│
 ├── tests/
 │   └── test_db_connection.py
-├── notebooks/              # Currently empty
+│
+├── notebooks/
 ├── data_processing.py
 ├── .env.example
 ├── .gitignore
@@ -81,73 +134,89 @@ IPL_Intelligence_AI/
 ├── package-lock.json
 ├── README.md
 └── requirements.txt
-
-The local `.env` file is ignored by Git. `.env.local` is optional and may be
-created for local configuration.
+```
 
 ## 🔧 Setup and Installation
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install Python and Node.js dependencies using the existing manifests:
+### 1. Clone the Repository
 
-   ```bash
-   python -m pip install -r requirements.txt
-   npm ci
-   ```
+```bash
+git clone https://github.com/bharati1802/IPL-Intelligence-AI.git
 
-4. Configure environment variables in the project-root `.env.local` and/or
-   `.env` files, using `.env.example` for the supported variable names.
+cd IPL-Intelligence-AI
+```
 
-   The Python database layer loads `.env.local` first, then `.env`. For
-   variables defined in both files, `.env.local` takes precedence. Environment
-   variables already provided by the hosting platform take precedence over
-   both files. The Node.js Agent loads `.env` through `dotenv/config` (not
-   `.env.local`), so provide `GOOGLE_API_KEY` in `.env` or as a hosting
-   environment variable. Keep credentials out of Git.
+### 2. Create a Python Virtual Environment
 
-   For Neon, set `DATABASE_URL` to the connection string for the intended
-   project and branch. The database layer uses the `psycopg` driver and
-   requires TLS (`sslmode=require` is added if omitted; SSL modes that permit
-   plaintext are rejected).
+```bash
+python -m venv venv
+```
 
-   For local PostgreSQL, the existing component-based settings remain
-   supported when `DATABASE_URL` is not set:
+Activate it:
 
-   ```env
-   DB_HOST=localhost
-   DB_PORT=5432
-   DB_NAME=ipl_intelligence
-   DB_USER=your_user
-   DB_PASSWORD=your_password
-   GOOGLE_API_KEY=your_google_api_key
-   ```
+**Windows:**
+```bash
+venv\Scripts\activate
+```
 
-5. Before starting the application, ensure the configured database—including
-   Neon—already contains the required `public.matches` and `public.players`
-   schema and data. The application does not run schema migrations.
+**Linux / macOS:**
+```bash
+source venv/bin/activate
+```
 
-   `database/import_data.py` appends rows and is not idempotent. Do not use it
-   to migrate existing data or rerun it against populated tables without
-   checking for duplicates.
+### 3. Install Dependencies
 
-`.env.example` contains placeholders only; do not put real credentials in it.
+```bash
+python -m pip install -r requirements.txt
+npm ci
+```
 
-## ▶️ Running the Project
+### 4. Configure Environment Variables
 
-Start the FastAPI backend:
+Create `.env` and/or `.env.local` in the project root using `.env.example` as a reference.
+
+Required configuration includes:
+
+```env
+DATABASE_URL=your_postgresql_connection_string
+GOOGLE_API_KEY=your_google_api_key
+API_BASE_URL=http://127.0.0.1:8000
+BACKEND_URL=http://127.0.0.1:8000
+AGENT_API_URL=http://127.0.0.1:3000
+```
+
+Use your own valid credentials and connection strings. Never commit real credentials to GitHub.
+
+The Python database layer loads `.env.local` first, then `.env`. The Node.js Agent loads `.env` through dotenv. Hosting environment variables take precedence.
+
+For Neon PostgreSQL, use a connection string with TLS enabled.
+
+### 5. Database Requirements
+
+Before running the application, ensure the configured database contains:
+
+- `public.matches`
+- `public.players`
+
+The application does not automatically run database schema migrations.
+
+**Note:** `database/import_data.py` appends rows and is not idempotent. Check for duplicate records before running it against an already populated database.
+
+## ▶️ Running the Project Locally
+
+Start the FastAPI Backend:
 
 ```bash
 python -m uvicorn backend.main:app --reload
 ```
 
-Start the Agent API:
+Start the Agent API in another terminal:
 
 ```bash
 node agent/server.js
 ```
 
-Start the Streamlit frontend:
+Start the Streamlit Frontend:
 
 ```bash
 streamlit run frontend/app.py
@@ -157,9 +226,9 @@ The Agent API initializes the MCP server through its MCP adapter.
 
 ## 🔗 API Endpoints
 
-### FastAPI backend
+### FastAPI Backend
 
-| Method | Path | Description |
+| Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | Backend health check |
 | GET | `/top-scorers` | Top run scorers |
@@ -171,31 +240,51 @@ The Agent API initializes the MCP server through its MCP adapter.
 
 ### Agent API
 
-| Method | Path | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Agent API health check |
+| GET | `/` | Agent health check |
 | POST | `/ask` | Ask the AI assistant |
 
-The MCP server uses stdio transport; it does not expose HTTP endpoints.
-
-FastAPI documentation: `http://127.0.0.1:8000/docs`
+The MCP server uses stdio transport and is initialized by the Agent API. It does not expose a separate public HTTP endpoint.
 
 ## 📊 Dataset
 
-The project uses IPL match and player datasets covering seasons 2022–2026.
+The project uses IPL match and player datasets covering seasons **2022–2026**.
 
-- Matches table
-- Players table
+Database tables:
 
-Note: Player statistics are aggregate statistics in the supplied dataset, not season-wise player statistics.
+- Matches
+- Players
+
+Player statistics represent aggregate statistics within the supplied dataset, not necessarily complete all-time IPL career records.
+
+## 🧪 Deployment Testing
+
+The following core functionalities have been tested after deployment:
+
+- FastAPI backend health check
+- PostgreSQL database connectivity
+- Top run scorers retrieval
+- MCP tool initialization
+- LangGraph and Gemini integration
+- AI-powered top scorer query
+- AI-powered player comparison
+- Streamlit dashboard data retrieval
 
 ## ⚠️ Limitations
 
 - No live IPL scores.
 - No ball-by-ball analysis.
-- Results are limited to the available dataset.
-- AI responses depend on database results and LLM availability.
+- Statistics are limited to the available dataset.
+- AI responses depend on database availability and LLM service availability.
+- Free hosting services may experience cold starts.
 
 ## 🎯 Project Objective
 
-To demonstrate the practical implementation of Agentic AI, MCP-based tool integration, LLM-powered question answering, REST APIs, and database-driven sports analytics.
+To demonstrate the practical implementation of Agentic AI, MCP-based tool integration, LLM-powered question answering, REST APIs, database connectivity, and interactive sports analytics.
+
+---
+
+**Developed by Bharati Patil**
+
+GitHub: https://github.com/bharati1802
